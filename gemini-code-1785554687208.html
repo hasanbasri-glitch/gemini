@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+  <title>Dashboard Area Hasan Basri Professional</title>
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- FontAwesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --primary-color: #0d6efd;
+      --secondary-color: #6c757d;
+      --bg-color: #f4f6f9;
+    }
+    body {
+      background-color: var(--bg-color);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-size: 0.9rem;
+    }
+    .card-custom {
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      margin-bottom: 25px;
+      background: #ffffff;
+    }
+    .card-header-custom {
+      background: #ffffff;
+      border-bottom: 2px solid #eef2f5;
+      padding: 15px 20px;
+      border-top-left-radius: 12px !important;
+      border-top-right-radius: 12px !important;
+    }
+    .nav-tabs .nav-link {
+      font-weight: 600;
+      color: #495057;
+      border: none;
+      padding: 12px 20px;
+    }
+    .nav-tabs .nav-link.active {
+      color: var(--primary-color);
+      border-bottom: 3px solid var(--primary-color);
+      background: transparent;
+    }
+    .table-container {
+      max-height: 550px;
+      overflow-y: auto;
+    }
+    .table-custom thead th {
+      position: sticky;
+      top: 0;
+      background-color: #e9ecef !important;
+      z-index: 2;
+      font-weight: 600;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+    }
+    .rank-badge {
+      width: 28px;
+      height: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      font-weight: bold;
+      color: white;
+    }
+    .bg-top5 { background-color: #198754 !important; }
+    .bg-bot5 { background-color: #dc3545 !important; }
+    .row-top5 { background-color: #e8f5e9 !important; }
+    .row-bot5 { background-color: #ffebee !important; }
+    
+    .status-badge {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+    
+    #loading-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(255, 255, 255, 0.95);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.3s ease;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Overlay Loading -->
+<div id="loading-overlay">
+  <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status"></div>
+  <h5 class="fw-bold text-secondary" id="loading-text">Menghubungkan ke Spreadsheet Area Hasan Basri...</h5>
+  <p class="text-muted small">Sedang memproses IKT, Perbandingan Sales, dan KPI</p>
+</div>
+
+<!-- Header / Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand fw-bold" href="#"><i class="fa-solid fa-chart-line me-2"></i>DASHBOARD AREA HASAN BASRI</a>
+    <div class="d-flex align-items-center text-white">
+      <span class="me-3 small" id="last-update">Sync Auto: Active</span>
+      <button class="btn btn-light btn-sm text-primary fw-bold shadow-sm" onclick="fetchDashboardData()">
+        <i class="fa-solid fa-rotate me-1"></i> Sync Ulang Fast
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4 mt-4">
+  
+  <ul class="nav nav-tabs mb-4" id="dashboardTabs" role="tablist">
+    <li class="nav-item">
+      <button class="nav-link active" id="ikt-tab" data-bs-toggle="tab" data-bs-target="#ikt-content" type="button">
+        <i class="fa-solid fa-store me-2"></i>1. IKT 18 Toko & Penawaran Langsung
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales-content" type="button">
+        <i class="fa-solid fa-boxes-packing me-2"></i>2. Sales vs Stok (2025 vs 2026)
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link" id="kpi-tab" data-bs-toggle="tab" data-bs-target="#kpi-content" type="button">
+        <i class="fa-solid fa-users me-2"></i>3. KPI Personil 18 Toko
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content" id="dashboardTabsContent">
+    
+    <!-- SECTION 1: IKT -->
+    <div class="tab-pane fade show active" id="ikt-content" role="tabpanel">
+      <div class="row mb-4">
+        <div class="col-md-6">
+          <div class="card card-custom border-start border-success border-4">
+            <div class="card-body">
+              <h6 class="fw-bold text-success mb-3"><i class="fa-solid fa-trophy me-2"></i>5 Toko Performa Penawaran Langsung Teratas</h6>
+              <div id="top5-ikt-list" class="row"></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card card-custom border-start border-danger border-4">
+            <div class="card-body">
+              <h6 class="fw-bold text-danger mb-3"><i class="fa-solid fa-triangle-exclamation me-2"></i>5 Toko Performa Penawaran Langsung Terbawah</h6>
+              <div id="bot5-ikt-list" class="row"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-custom">
+        <div class="card-header-custom d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">Detail Indikator IKT (18 Toko)</h5>
+          <span class="badge bg-warning text-dark"><i class="fa-solid fa-info-circle me-1"></i>Note: NSB Actual % Tinggi = Jelek</span>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-container">
+            <table class="table table-hover table-custom align-middle text-center mb-0" id="table-ikt">
+              <thead>
+                <tr>
+                  <th>Rank Total</th>
+                  <th>Kode & Nama Toko</th>
+                  <th>Net Sales %</th>
+                  <th>Kekurangan Sales (Rp)</th>
+                  <th>GM %</th>
+                  <th>APC</th>
+                  <th>PSM</th>
+                  <th>PWP</th>
+                  <th>Serba Gratis</th>
+                  <th>Member</th>
+                  <th>NSB Actual %</th>
+                  <th>Penawaran Langsung (Total Poin)</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: SALES -->
+    <div class="tab-pane fade" id="sales-content" role="tabpanel">
+      <div class="card card-custom">
+        <div class="card-header-custom d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">Item Penurunan Sales Terbanyak</h5>
+          <input type="text" id="search-sales" class="form-control form-control-sm w-25" placeholder="Cari PLU / Nama Barang..." onkeyup="filterSalesTable()">
+        </div>
+        <div class="card-body p-0">
+          <div class="table-container">
+            <table class="table table-hover table-custom align-middle text-center mb-0" id="table-sales">
+              <thead>
+                <tr>
+                  <th>PLU</th>
+                  <th class="text-start">Nama Barang</th>
+                  <th>Bulan</th>
+                  <th>QTY 2025</th>
+                  <th>QTY 2026</th>
+                  <th>Penurunan QTY</th>
+                  <th>Persentase Kenaikan / Penurunan</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 3: KPI -->
+    <div class="tab-pane fade" id="kpi-content" role="tabpanel">
+      <div class="row mb-4" id="kpi-quadrant-summary"></div>
+
+      <div class="card card-custom">
+        <div class="card-header-custom d-flex justify-content-between align-items-center">
+          <h5 class="fw-bold mb-0">Detail KPI Personil Area Hasan Basri</h5>
+          <select id="filter-kpi-quadrant" class="form-select form-select-sm w-25" onchange="filterKpiTable()">
+            <option value="">Semua Kelompok Produksi</option>
+            <option value="SANGAT PRODUKTIF">SANGAT PRODUKTIF (>85)</option>
+            <option value="PRODUKTIF">PRODUKTIF (75 - 85)</option>
+            <option value="KURANG PRODUKTIF">KURANG PRODUKTIF (65 - 75)</option>
+            <option value="TIDAK PRODUKTIF">TIDAK PRODUKTIF (<65)</option>
+          </select>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-container">
+            <table class="table table-hover table-custom align-middle text-center mb-0" id="table-kpi">
+              <thead>
+                <tr>
+                  <th>NIK & Nama Personil</th>
+                  <th>Jabatan</th>
+                  <th>Kode Toko</th>
+                  <th>Nama Toko</th>
+                  <th>PSM (20)</th>
+                  <th>PWP (20)</th>
+                  <th>Serba Gratis (35)</th>
+                  <th>Member (15)</th>
+                  <th>Total Bobot</th>
+                  <th>Quadran / Status</th>
+                  <th>Tindak Lanjut HC</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  window.onload = function() {
+    fetchDashboardData();
+  };
+
+  function fetchDashboardData() {
+    document.getElementById('loading-overlay').style.display = 'flex';
+    document.getElementById('loading-text').innerText = "Mengambil data kilat dari Spreadsheet...";
+    
+    google.script.run
+      .withSuccessHandler(renderDashboard)
+      .withFailureHandler(function(err) {
+        alert("Gagal koneksi: " + err);
+        document.getElementById('loading-overlay').style.display = 'none';
+      })
+      .getDashboardData();
+  }
+
+  function renderDashboard(data) {
+    if (data.status === "error") {
+      alert("Error: " + data.message);
+      document.getElementById('loading-overlay').style.display = 'none';
+      return;
+    }
+
+    // Render secara asynchronous agar UI tidak freeze
+    setTimeout(() => { processIKT(data.ikt); }, 10);
+    setTimeout(() => { processSales(data.sales); }, 30);
+    setTimeout(() => { processKPI(data.kpi); }, 50);
+
+    setTimeout(() => {
+      document.getElementById('last-update').innerText = "Sync Terakhir: " + new Date().toLocaleTimeString();
+      document.getElementById('loading-overlay').style.display = 'none';
+    }, 100);
+  }
+
+  function processIKT(rawIkt) {
+    let tbody = document.querySelector("#table-ikt tbody");
+    tbody.innerHTML = "";
+    if (!rawIkt || rawIkt.length < 3) return;
+
+    let rows = rawIkt.slice(2);
+    let processedStores = [];
+
+    rows.forEach(r => {
+      let storeCode = r[3];
+      let storeName = r[4];
+
+      if (storeCode && storeName) {
+        let netSalesTarget = parseFloat(r[8]) || 0;
+        let netSalesActual = parseFloat(r[9]) || 0;
+        let netSalesPct = netSalesTarget > 0 ? (netSalesActual / netSalesTarget * 100) : 0;
+        let kekuranganSales = netSalesTarget - netSalesActual;
+
+        let gmPct = parseFloat(r[20]) || 0;
+        let apcPoin = parseFloat(r[23]) || 0;
+        let pwpPoin = parseFloat(r[25]) || 0;
+        let psmPoin = parseFloat(r[27]) || 0;
+        let serbaPoin = parseFloat(r[29]) || 0;
+        let memberPct = parseFloat(r[33]) || 0;
+        let nsbPct = parseFloat(r[36]) || 0;
+
+        let totalPenawaranLangsung = apcPoin + pwpPoin + psmPoin + serbaPoin;
+
+        processedStores.push({
+          code: storeCode,
+          name: storeName,
+          netSalesPct: netSalesPct,
+          kekuranganSales: kekuranganSales,
+          gmPct: gmPct,
+          apc: apcPoin,
+          psm: psmPsm = psmPoin,
+          pwp: pwpPoin,
+          serba: serbaPoin,
+          member: memberPct,
+          nsbPct: nsbPct,
+          penawaranLangsung: totalPenawaranLangsung
+        });
+      }
+    });
+
+    processedStores.sort((a, b) => b.penawaranLangsung - a.penawaranLangsung);
+
+    let top5Container = document.getElementById("top5-ikt-list");
+    let bot5Container = document.getElementById("bot5-ikt-list");
+    top5Container.innerHTML = "";
+    bot5Container.innerHTML = "";
+
+    let htmlBuffer = "";
+    processedStores.forEach((store, idx) => {
+      let rank = idx + 1;
+      let totalStores = processedStores.length;
+      let isTop5 = rank <= 5;
+      let isBot5 = rank > totalStores - 5;
+
+      let rowClass = isTop5 ? "row-top5" : (isBot5 ? "row-bot5" : "");
+
+      htmlBuffer += `
+        <tr class="${rowClass}">
+          <td><span class="rank-badge ${isTop5 ? 'bg-top5' : (isBot5 ? 'bg-bot5' : 'bg-secondary')}">${rank}</span></td>
+          <td class="fw-bold text-start">${store.name} <br><small class="text-muted">${store.code}</small></td>
+          <td class="${store.netSalesPct >= 100 ? 'text-success' : 'text-danger'} fw-bold">${store.netSalesPct.toFixed(1)}%</td>
+          <td class="text-danger">Rp ${Math.max(0, store.kekuranganSales).toLocaleString('id-ID')}</td>
+          <td>${store.gmPct.toFixed(1)}%</td>
+          <td>${store.apc}</td>
+          <td>${store.psm}</td>
+          <td>${store.pwp}</td>
+          <td>${store.serba}</td>
+          <td>${store.member.toFixed(1)}%</td>
+          <td class="fw-bold ${store.nsbPct > 100 ? 'text-danger' : 'text-success'}">${store.nsbPct.toFixed(1)}%</td>
+          <td class="fw-bold text-primary">${store.penawaranLangsung.toLocaleString('id-ID')}</td>
+        </tr>
+      `;
+
+      if(isTop5) {
+        top5Container.innerHTML += `
+          <div class="col-12 mb-2 d-flex justify-content-between align-items-center">
+            <span class="small fw-bold">${rank}. ${store.name}</span>
+            <span class="badge bg-success">${store.penawaranLangsung} Poin</span>
+          </div>`;
+      }
+      if(isBot5) {
+        bot5Container.innerHTML += `
+          <div class="col-12 mb-2 d-flex justify-content-between align-items-center">
+            <span class="small fw-bold">${rank}. ${store.name}</span>
+            <span class="badge bg-danger">${store.penawaranLangsung} Poin</span>
+          </div>`;
+      }
+    });
+
+    tbody.innerHTML = htmlBuffer;
+  }
+
+  function processSales(rawSales) {
+    let tbody = document.querySelector("#table-sales tbody");
+    tbody.innerHTML = "";
+    if(!rawSales || rawSales.length < 2) return;
+
+    let rows = rawSales.slice(1);
+    let items = [];
+
+    rows.forEach(r => {
+      let plu = r[0];
+      let name = r[1];
+      let bulan = r[2] || "Jan-Des";
+      let qty2025 = parseFloat(r[3]) || 0;
+      let qty2026 = parseFloat(r[4]) || 0;
+
+      let selisih = qty2026 - qty2025;
+      let pct = qty2025 > 0 ? ((qty2026 - qty2025) / qty2025 * 100) : 0;
+
+      if(plu && name) {
+        items.push({
+          plu: plu,
+          name: name,
+          bulan: bulan,
+          qty2025: qty2025,
+          qty2026: qty2026,
+          selisih: selisih,
+          pct: pct
+        });
+      }
+    });
+
+    items.sort((a, b) => a.selisih - b.selisih);
+
+    let htmlBuffer = "";
+    items.slice(0, 30).forEach(item => {
+      htmlBuffer += `
+        <tr>
+          <td>${item.plu}</td>
+          <td class="text-start fw-bold">${item.name}</td>
+          <td>${item.bulan}</td>
+          <td>${item.qty2025.toLocaleString('id-ID')}</td>
+          <td>${item.qty2026.toLocaleString('id-ID')}</td>
+          <td class="text-danger fw-bold">${item.selisih.toLocaleString('id-ID')}</td>
+          <td><span class="badge ${item.pct < 0 ? 'bg-danger' : 'bg-success'}">${item.pct.toFixed(1)}%</span></td>
+        </tr>
+      `;
+    });
+    tbody.innerHTML = htmlBuffer;
+  }
+
+  function filterSalesTable() {
+    let input = document.getElementById("search-sales").value.toUpperCase();
+    let rows = document.querySelectorAll("#table-sales tbody tr");
+    rows.forEach(r => {
+      let text = r.innerText.toUpperCase();
+      r.style.display = text.indexOf(input) > -1 ? "" : "none";
+    });
+  }
+
+  function processKPI(rawKpi) {
+    let tbody = document.querySelector("#table-kpi tbody");
+    tbody.innerHTML = "";
+    if(!rawKpi || rawKpi.length < 2) return;
+
+    let rows = rawKpi.slice(1);
+    let quadrants = {
+      "SANGAT PRODUKTIF": 0,
+      "PRODUKTIF": 0,
+      "KURANG PRODUKTIF": 0,
+      "TIDAK PRODUKTIF": 0
+    };
+
+    let htmlBuffer = "";
+    rows.forEach(r => {
+      let nik = r[0];
+      let name = r[1];
+      let pos = r[3];
+      let storeCode = r[4];
+      let storeName = r[5];
+      let pwp = parseFloat(r[9]) || 0;
+      let psm = parseFloat(r[10]) || 0;
+      let serba = parseFloat(r[11]) || 0;
+      let member = parseFloat(r[12]) || 0;
+      let total = parseFloat(r[13]) || 0;
+      let status = r[14] || getQuadrant(total);
+
+      if(quadrants[status] !== undefined) quadrants[status]++;
+
+      if(name) {
+        let badgeClass = status === 'SANGAT PRODUKTIF' ? 'bg-success' : 
+                        (status === 'PRODUKTIF' ? 'bg-primary' : 
+                        (status === 'KURANG PRODUKTIF' ? 'bg-warning text-dark' : 'bg-danger'));
+
+        let tindakLanjut = total < 75 ? "THREATMENT HC" : (total <= 85 ? "PERPANJANGAN" : "PENGEMBANGAN");
+
+        htmlBuffer += `
+          <tr data-quadrant="${status}">
+            <td class="text-start"><strong>${name}</strong><br><small class="text-muted">${nik}</small></td>
+            <td>${pos}</td>
+            <td>${storeCode}</td>
+            <td>${storeName}</td>
+            <td>${psm}</td>
+            <td>${pwp}</td>
+            <td>${serba}</td>
+            <td>${member}</td>
+            <td class="fw-bold fs-6">${total.toFixed(2)}</td>
+            <td><span class="status-badge ${badgeClass}">${status}</span></td>
+            <td class="fw-bold small">${tindakLanjut}</td>
+          </tr>
+        `;
+      }
+    });
+
+    tbody.innerHTML = htmlBuffer;
+
+    document.getElementById("kpi-quadrant-summary").innerHTML = `
+      <div class="col-md-3"><div class="card p-3 text-center border-start border-success border-4"><h6 class="text-muted">Sangat Produktif (>85)</h6><h3 class="fw-bold text-success">${quadrants["SANGAT PRODUKTIF"]}</h3></div></div>
+      <div class="col-md-3"><div class="card p-3 text-center border-start border-primary border-4"><h6 class="text-muted">Produktif (75-85)</h6><h3 class="fw-bold text-primary">${quadrants["PRODUKTIF"]}</h3></div></div>
+      <div class="col-md-3"><div class="card p-3 text-center border-start border-warning border-4"><h6 class="text-muted">Kurang Produktif (65-75)</h6><h3 class="fw-bold text-warning">${quadrants["KURANG PRODUKTIF"]}</h3></div></div>
+      <div class="col-md-3"><div class="card p-3 text-center border-start border-danger border-4"><h6 class="text-muted">Tidak Produktif (<65)</h6><h3 class="fw-bold text-danger">${quadrants["TIDAK PRODUKTIF"]}</h3></div></div>
+    `;
+  }
+
+  function getQuadrant(nilai) {
+    if(nilai > 85) return "SANGAT PRODUKTIF";
+    if(nilai >= 75) return "PRODUKTIF";
+    if(nilai >= 65) return "KURANG PRODUKTIF";
+    return "TIDAK PRODUKTIF";
+  }
+
+  function filterKpiTable() {
+    let val = document.getElementById("filter-kpi-quadrant").value;
+    let rows = document.querySelectorAll("#table-kpi tbody tr");
+    rows.forEach(r => {
+      let q = r.getAttribute("data-quadrant");
+      r.style.display = (val === "" || q === val) ? "" : "none";
+    });
+  }
+</script>
+
+</body>
+</html>
